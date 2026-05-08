@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    
+    <title>Elo UFRJ</title>
+    <style>
+        :root {
+            --azul-ufrj: #003A70;
+            --dourado-ufrj: #F2A900;
+            --texto: #333333;
+            --branco: #ffffff;
+            --bg-grad-1: #e0eaf5;
+            --bg-grad-2: #fdf8e7;
+            
+            /* Variáveis de Tamanho de Fonte para Acessibilidade */
+            --font-size-base: 14px;
+            --font-size-h2: 18px;
+            --font-size-select: 15px;
+            --font-size-btn: 16px;
+            --font-size-picker: 15px;
+            --font-size-picker-active: 18px;
+        }
+
+        /* --- TEMA DE ALTO CONTRASTE --- */
+        body.alto-contraste {
+            --azul-ufrj: #FFFF00;
+            --dourado-ufrj: #FFFFFF;
+            --texto: #FFFFFF;
+            --branco: #000000;
+            --bg-grad-1: #000000;
+            --bg-grad-2: #000000;
+        }
+
+        body.alto-contraste .app-container::before, 
+        body.alto-contraste .app-container::after { display: none; }
+
+        body.alto-contraste .glass-panel {
+            background: #000000 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: 2px solid #FFFF00 !important;
+            box-shadow: none !important;
+            color: #FFFFFF;
+        }
+
+        body.alto-contraste input[type="text"],
+        body.alto-contraste input[type="password"] {
+            background-color: #000000;
+            color: #FFFF00;
+            border: 2px solid #FFFF00;
+        }
+
+        body.alto-contraste select {
+            background-color: #000000;
+            color: #FFFF00;
+            border: 2px solid #FFFF00;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFF00%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        }
+
+        body.alto-contraste .btn-primario, 
+        body.alto-contraste .btn-status-toggle {
+            background: #000000;
+            color: #FFFF00;
+            border: 2px solid #FFFF00;
+            box-shadow: none;
+        }
+
+        body.alto-contraste .btn-status-toggle.online {
+            background: #FFFF00;
+            color: #000000;
+            border-color: #FFFF00;
+        }
+
+        body.alto-contraste .picker-item { opacity: 1; color: #FFFFFF; }
+        body.alto-contraste .picker-item.active { color: #FFFF00; font-weight: bold; }
+        body.alto-contraste .nav-item { color: #FFFFFF; }
+        body.alto-contraste .nav-item.active { color: #FFFF00; }
+        body.alto-contraste .nav-icon { filter: grayscale(100%) brightness(200%); opacity: 1; }
+        body.alto-contraste .nav-item.active .nav-icon { filter: sepia(100%) saturate(300%) brightness(100%) hue-rotate(10deg); }
+
+        /* Alto contraste para a tela de cadastro */
+        body.alto-contraste .chip-toggle { background: #000; color: #fff; border: 2px solid #fff; }
+        body.alto-contraste .chip-toggle.active { background: #000; color: #FFFF00; border: 2px solid #FFFF00; font-weight: bold; }
+
+        /* --- TEMA DE FONTES GRANDES --- */
+        body.fonte-grande {
+            --font-size-base: 18px;
+            --font-size-h2: 24px;
+            --font-size-select: 18px;
+            --font-size-btn: 20px;
+            --font-size-picker: 18px;
+            --font-size-picker-active: 22px;
+        }
+
+        /* ----------------------------------- */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #000; 
+            display: flex;
+            justify-content: center;
+            height: 100dvh; 
+            overflow: hidden; 
+            color: var(--texto);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 428px; 
+            background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        .app-container::before {
+            content: ''; position: absolute; top: -10%; left: -10%; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0,58,112,0.1) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+        
+        .app-container::after {
+            content: ''; position: absolute; bottom: 10%; right: -20%; width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(242,169,0,0.15) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+
+        /* Gerenciador de Telas do App */
+        .tela-app {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 5;
+            animation: fadeTela 0.3s ease;
+        }
+
+        .tela-app.active { display: flex; }
+
+        @keyframes fadeTela {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Acessibilidade Toolbar */
+        .a11y-toolbar {
+            position: absolute;
+            top: env(safe-area-inset-top, 15px);
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
+
+        .btn-a11y {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid var(--azul-ufrj);
+            color: var(--azul-ufrj);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        body.alto-contraste .btn-a11y { background: #000; color: #FFFF00; border-color: #FFFF00; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        /* Elementos da Tela de Login */
+        .login-wrapper {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 30px;
+        }
+
+        .login-card {
+            width: 100%; padding: 30px 20px; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .logo-login { width: 160px; height: auto; margin-bottom: 20px; }
+
+        input[type="text"], input[type="password"] {
+            width: 100%; padding: 16px; border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9);
+            font-size: var(--font-size-btn); color: var(--texto); margin-bottom: 15px;
+            outline: none; user-select: auto; 
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus { border-color: var(--azul-ufrj); }
+
+        .link-cadastro {
+            margin-top: 25px;
+            font-size: var(--font-size-base);
+            color: var(--azul-ufrj);
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        body.alto-contraste .link-cadastro { color: #FFFF00; }
+
+        /* --- BOTÕES DE COMPETÊNCIAS (TELA DE CADASTRO) --- */
+        .competencias-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .chip-toggle {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            color: var(--azul-ufrj);
+            font-size: var(--font-size-btn);
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .chip-toggle.active {
+            background: var(--azul-ufrj);
+            color: var(--branco);
+            border-color: var(--azul-ufrj);
+            box-shadow: 0 4px 12px rgba(0, 58, 112, 0.3);
+            transform: scale(0.98);
+        }
+
+        /* Componentes Gerais */
+        header {
+            padding: env(safe-area-inset-top, 25px) 20px 15px 20px; 
+            text-align: center; display: flex; flex-direction: column; align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-svg { width: 120px; height: auto; margin-bottom: -5px; }
+
+        header p {
+            font-size: 11px; font-weight: 700; letter-spacing: 1px;
+            color: var(--azul-ufrj); opacity: 0.8; text-transform: uppercase;
+        }
+
+        .content-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 90px; }
+
+        .content-section { display: none; animation: fadeIn 0.3s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+        .card-desempenho { background: rgba(0, 58, 112, 0.7); border: 1px solid rgba(255,255,255,0.2); color: white; }
+        body.alto-contraste .card-desempenho { color: #FFFF00; }
+
+        h2 { font-size: var(--font-size-h2); color: var(--azul-ufrj); margin-bottom: 5px; }
+        p.subtitle, p { font-size: var(--font-size-base); color: inherit; opacity: 0.8; }
+        label { display: block; font-size: var(--font-size-base); font-weight: 600; margin-bottom: 10px; margin-top: 20px; color: var(--azul-ufrj); }
+
+        select {
+            width: 100%; padding: 14px 16px; border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.8);
+            font-size: var(--font-size-select); color: var(--texto); appearance: none; 
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23003A70%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); transition: all 0.3s;
+        }
+
+        /* --- SELETOR ROLETA --- */
+        .picker-container {
+            position: relative; height: 180px; 
+            background: rgba(255, 255, 255, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.8);
+            overflow: hidden; box-shadow: inset 0 4px 10px rgba(0,0,0,0.04); margin-top: 10px;
+        }
+
+        .picker-highlight {
+            position: absolute; top: 50%; left: 5%; right: 5%; height: 60px; margin-top: -30px; 
+            background: transparent; border-radius: 12px; border: 2px solid var(--dourado-ufrj); pointer-events: none; z-index: 2;
+        }
+
+        .picker-scroll {
+            height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; 
+            scrollbar-width: none; -ms-overflow-style: none; padding: 60px 0; position: relative; z-index: 1;
+        }
+        .picker-scroll::-webkit-scrollbar { display: none; }
+
+        .picker-item {
+            height: 60px; display: flex; align-items: center; justify-content: center;
+            font-size: var(--font-size-picker); font-weight: 600; color: var(--azul-ufrj);
+            opacity: 0.5; scroll-snap-align: center; transition: all 0.2s ease; cursor: pointer;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 15px;
+        }
+
+        .picker-item.active {
+            opacity: 1; font-size: var(--font-size-picker-active); font-weight: 700; 
+            transform: scale(1.05); color: var(--azul-ufrj);
+        }
+
+        .btn-primario {
+            background-color: var(--dourado-ufrj); color: var(--azul-ufrj);
+            font-size: var(--font-size-btn); font-weight: bold; border: none; width: 100%; padding: 18px;
+            border-radius: 16px; margin-top: 25px; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(242, 169, 0, 0.4); transition: all 0.2s;
+        }
+
+        .btn-secundario {
+            background-color: transparent; color: var(--azul-ufrj);
+            font-size: var(--font-size-btn); font-weight: bold; border: 2px solid var(--azul-ufrj); 
+            width: 100%; padding: 16px; border-radius: 16px; margin-top: 15px; cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        body.alto-contraste .btn-secundario { color: #FFFF00; border-color: #FFFF00; }
+
+        .btn-status-toggle {
+            width: 100%; padding: 18px; border-radius: 16px; font-size: var(--font-size-btn); font-weight: bold;
+            border: none; margin-top: 20px; color: var(--branco); background-color: var(--azul-ufrj);
+            transition: all 0.2s; box-shadow: 0 6px 20px rgba(0, 58, 112, 0.3);
+        }
+        .btn-status-toggle.online { background-color: #e74c3c; box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3); }
+
+        .bottom-nav {
+            position: absolute; bottom: 0; width: 100%; display: flex; justify-content: space-around;
+            padding-top: 15px; padding-bottom: env(safe-area-inset-bottom, 20px); 
+            z-index: 10; border-top: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-item {
+            background: none; border: none; color: #777; font-size: 11px; font-weight: 600;
+            display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 5px 20px;
+        }
+        .nav-item.active { color: var(--azul-ufrj); }
+        .nav-icon { font-size: 24px; filter: grayscale(100%); opacity: 0.4; transition: all 0.2s; }
+        .nav-item.active .nav-icon { filter: grayscale(0%); opacity: 1; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Barra de Acessibilidade Global -->
+        <div class="a11y-toolbar">
+            <button class="btn-a11y" onclick="toggleFonte()" aria-label="Aumentar tamanho do texto">A+</button>
+            <button class="btn-a11y" onclick="toggleContraste()" aria-label="Alternar alto contraste">🌓</button>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TELA 1: LOGIN ÚNICO INSTITUCIONAL              -->
+        <!-- ============================================== -->
+        <div id="tela-login" class="tela-app active">
+            <div class="login-wrapper">
+                <div class="login-card glass-panel">
+                    <svg class="logo-login" viewBox="100 80 300 350" xmlns="http://www.w3.org/2000/svg">
+                        <defs><clipPath id="mascara-elo-login"><rect x="220" y="100" width="60" height="100" /></clipPath></defs>
+                        <circle cx="280" cy="200" r="80" fill="none" stroke="var(--dourado-ufrj)" stroke-width="16" />
+                        <circle cx="220" cy="200" r="80" fill="none" stroke="var(--azul-ufrj)" stroke-width="16" />
+                        <circle cx="280" cy="200" r="80" fill="none" stroke="var(--dourado-ufrj)" stroke-width="16" clip-path="url(#mascara-elo-login)" />
+                        <line x1="120" y1="330" x2="380" y2="330" stroke="var(--azul-ufrj)" stroke-width="6" stroke-linecap="round" />
+                        <text x="250" y="405" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="56" font-weight="bold" fill="var(--azul-ufrj)" letter-spacing="12" text-anchor="middle">UFRJ</text>
+                    </svg>
+                    
+                    <h2 style="text-align: center; margin-bottom: 25px;">Rede Integrada<br>de Apoio</h2>
+                    
+                    <input type="text" id="login-cpf" placeholder="CPF, SIAPE ou DRE" autocomplete="off">
+                    <input type="password" id="login-senha" placeholder="Senha Institucional">
+                    
+                    <button class="btn-primario" onclick="realizarLogin()" style="margin-top: 10px;">Entrar</button>
+                    
+                    <p class="link-cadastro" onclick="abrirCadastro()">Primeiro Acesso? Cadastre-se como Elo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TELA 1.5: CADASTRO DE COMPETÊNCIAS (VOLUNTÁRIO)-->
+        <!-- ============================================== -->
+        <div id="tela-cadastro" class="tela-app">
+            <header class="glass-panel">
+                <h2>Perfil de Voluntário</h2>
+            </header>
+            <div class="content-area" style="padding-bottom: 40px;">
+                <div class="card glass-panel">
+                    <h2 style="font-size: 16px;">Como você pode ajudar?</h2>
+                    <p class="subtitle" style="margin-top: 5px;">Selecione uma ou mais áreas nas quais você possui habilidade para apoiar nossa comunidade:</p>
+                    
+                    <div class="competencias-lista">
+                        <div class="chip-toggle" onclick="toggleCompetencia(this)">
+                            <span style="font-size: 20px;">📍</span> Guia Vidente / Rota
+                        </div>
+                        <div class="chip-toggle" onclick="toggleCompetencia(this)">
+                            <span style="font-size: 20px;">🤟</span> Suporte em Libras
+                        </div>
+                        <div class="chip-toggle" onclick="toggleCompetencia(this)">
+                            <span style="font-size: 20px;">🧩</span> Mediação Sensorial
+                        </div>
+                        <div class="chip-toggle" onclick="toggleCompetencia(this)">
+                            <span style="font-size: 20px;">📝</span> Auxílio Burocrático
+                        </div>
+                        <div class="chip-toggle" onclick="toggleCompetencia(this)">
+                            <span style="font-size: 20px;">♿</span> Suporte de Locomoção
+                        </div>
+                    </div>
+
+                    <p style="font-size: 11px; margin-top: 20px; text-align: center; opacity: 0.7;">
+                        Ao continuar, me comprometo a atuar de forma ética e respeitosa, seguindo as diretrizes de acessibilidade da UFRJ.
+                    </p>
+
+                    <button class="btn-primario" onclick="concluirCadastro()">Salvar e Acessar App</button>
+                    <button class="btn-secundario" onclick="voltarParaLogin()">Voltar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TELA 2: APLICATIVO PRINCIPAL                   -->
+        <!-- ============================================== -->
+        <div id="tela-principal" class="tela-app">
+            
+            <header class="glass-panel">
+                <svg class="logo-svg" viewBox="100 80 300 350" xmlns="http://www.w3.org/2000/svg">
+                    <defs><clipPath id="mascara-elo-header"><rect x="220" y="100" width="60" height="100" /></clipPath></defs>
+                    <circle cx="280" cy="200" r="80" fill="none" stroke="var(--dourado-ufrj)" stroke-width="16" />
+                    <circle cx="220" cy="200" r="80" fill="none" stroke="var(--azul-ufrj)" stroke-width="16" />
+                    <circle cx="280" cy="200" r="80" fill="none" stroke="var(--dourado-ufrj)" stroke-width="16" clip-path="url(#mascara-elo-header)" />
+                    <line x1="120" y1="330" x2="380" y2="330" stroke="var(--azul-ufrj)" stroke-width="6" stroke-linecap="round" />
+                    <text x="250" y="405" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="56" font-weight="bold" fill="var(--azul-ufrj)" letter-spacing="12" text-anchor="middle">UFRJ</text>
+                </svg>
+            </header>
+
+            <div class="content-area">
+                <div id="solicitar" class="content-section active">
+                    <div class="card glass-panel">
+                        <h2>Solicitar Suporte</h2>
+                        <p class="subtitle">Encontre um voluntário próximo a você.</p>
+                        
+                        <label for="local-solicitante">Onde você está?</label>
+                        <select id="local-solicitante">
+                            <option value="">Selecione seu local atual...</option>
+                            <option value="ct">Centro de Tecnologia (CT) - Térreo</option>
+                            <option value="reitoria">Prédio da Reitoria</option>
+                            <option value="hu">Hospital Universitário (HU)</option>
+                            <option value="letras">Faculdade de Letras</option>
+                        </select>
+
+                        <label>Qual sua necessidade principal?</label>
+                        
+                        <div class="picker-container glass-panel">
+                            <div class="picker-highlight"></div>
+                            <div class="picker-scroll" id="roleta-ajuda">
+                                <div class="picker-item" data-value="guia">📍 Guia Vidente / Rota</div>
+                                <div class="picker-item" data-value="libras">🤟 Suporte em Libras</div>
+                                <div class="picker-item" data-value="mediacao">🧩 Mediação Sensorial</div>
+                                <div class="picker-item" data-value="burocratico">📝 Auxílio Burocrático</div>
+                                <div class="picker-item" data-value="fisico">♿ Suporte de Locomoção</div>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="tipo-ajuda-selecionado" value="guia">
+
+                        <button class="btn-primario" onclick="solicitarAjuda()">Localizar Voluntário</button>
+                    </div>
+                </div>
+
+                <div id="apoiar" class="content-section">
+                    <div class="card glass-panel">
+                        <h2>Central do Voluntário</h2>
+                        <p class="subtitle">Ative seu radar para ajudar a comunidade.</p>
+                        
+                        <label for="local-elo">Sua base atual:</label>
+                        <select id="local-elo">
+                            <option value="">Selecione onde você está...</option>
+                            <option value="ct">Centro de Tecnologia (CT)</option>
+                            <option value="reitoria">Prédio da Reitoria</option>
+                            <option value="hu">Hospital Universitário (HU)</option>
+                            <option value="letras">Faculdade de Letras</option>
+                        </select>
+
+                        <button id="btn-status" class="btn-status-toggle" onclick="toggleStatus()">Ficar Online (Ativar Alertas)</button>
+                        
+                        <p id="texto-status" style="margin-top: 15px; font-weight: bold; text-align: center;">
+                            Status Atual: Invisível (Offline)
+                        </p>
+                    </div>
+                    
+                    <div class="card glass-panel card-desempenho">
+                        <h3 style="margin-bottom: 15px;">Seu Desempenho</h3>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span style="font-size: 28px; font-weight: bold; color: var(--dourado-ufrj);">4</span>
+                                <span style="display: block;">Auxílios</span>
+                            </div>
+                            <div style="text-align: right; width: 50%;">
+                                <span style="display: block; margin-bottom: 6px;">Progresso (Pin)</span>
+                                <div style="width: 100%; height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px;">
+                                    <div style="width: 80%; height: 100%; background: var(--dourado-ufrj); border-radius: 4px; box-shadow: 0 0 8px rgba(242, 169, 0, 0.6);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <nav class="bottom-nav glass-panel">
+                <button class="nav-item active" onclick="switchTab('solicitar', this)">
+                    <span class="nav-icon">📍</span>
+                    Pedir Ajuda
+                </button>
+                <button class="nav-item" onclick="switchTab('apoiar', this)">
+                    <span class="nav-icon">🤝</span>
+                    Ser um Elo
+                </button>
+            </nav>
+        </div>
+
+    </div>
+
+    <script>
+        // --- NAVEGAÇÃO ENTRE TELAS ---
+        function realizarLogin() {
+            const login = document.getElementById('login-cpf').value;
+            const senha = document.getElementById('login-senha').value;
+
+            if(!login || !senha) {
+                alert("Por favor, preencha as credenciais da UFRJ.");
+                return;
+            }
+
+            document.getElementById('tela-login').classList.remove('active');
+            document.getElementById('tela-principal').classList.add('active');
+            setTimeout(atualizarRoleta, 100);
+        }
+
+        function abrirCadastro() {
+            document.getElementById('tela-login').classList.remove('active');
+            document.getElementById('tela-cadastro').classList.add('active');
+        }
+
+        function voltarParaLogin() {
+            document.getElementById('tela-cadastro').classList.remove('active');
+            document.getElementById('tela-login').classList.add('active');
+        }
+
+        // --- LÓGICA DA TELA DE CADASTRO ---
+        function toggleCompetencia(elemento) {
+            elemento.classList.toggle('active');
+        }
+
+        function concluirCadastro() {
+            const selecionados = document.querySelectorAll('.chip-toggle.active');
+            if(selecionados.length === 0) {
+                alert("Por favor, selecione pelo menos uma área na qual você pode ajudar.");
+                return;
+            }
+
+            alert("Cadastro de Voluntário concluído com sucesso!\nObrigado por fortalecer a nossa comunidade.");
+            document.getElementById('tela-cadastro').classList.remove('active');
+            document.getElementById('tela-principal').classList.add('active');
+            
+            // Já joga o usuário na aba de "Ser um Elo"
+            const btnApoiar = document.querySelectorAll('.nav-item')[1];
+            switchTab('apoiar', btnApoiar);
+            setTimeout(atualizarRoleta, 100);
+        }
+
+        // --- ACESSIBILIDADE ---
+        function toggleContraste() { document.body.classList.toggle('alto-contraste'); toggleStatus(); }
+        
+        function toggleFonte() { 
+            document.body.classList.toggle('fonte-grande'); 
+            setTimeout(atualizarRoleta, 100); 
+        }
+
+        // --- ABAS INTERNAS ---
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // --- ROLETA (WHEEL PICKER) ---
+        const roletaScroll = document.getElementById('roleta-ajuda');
+        const roletaItems = document.querySelectorAll('.picker-item');
+        const inputAjuda = document.getElementById('tipo-ajuda-selecionado');
+        const ITEM_HEIGHT = 60; 
+
+        function atualizarRoleta() {
+            const scrollTop = roletaScroll.scrollTop;
+            const indiceCentral = Math.round(scrollTop / ITEM_HEIGHT);
+
+            roletaItems.forEach((item, index) => {
+                if (index === indiceCentral) {
+                    item.classList.add('active');
+                    inputAjuda.value = item.getAttribute('data-value'); 
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        roletaScroll.addEventListener('scroll', atualizarRoleta);
+        
+        roletaItems.forEach((item, index) => {
+            item.addEventListener('click', () => {
+                roletaScroll.scrollTo({
+                    top: index * ITEM_HEIGHT,
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // --- AÇÕES PRINCIPAIS ---
+        function solicitarAjuda() {
+            const local = document.getElementById('local-solicitante').value;
+            const ajuda = document.getElementById('tipo-ajuda-selecionado').value;
+
+            if (!local) { alert("Por favor, selecione sua localização."); return; }
+
+            const btn = document.querySelector('.btn-primario');
+            btn.textContent = "Buscando..."; btn.style.opacity = "0.7";
+            
+            setTimeout(() => {
+                alert(`Solicitação Confirmada!\n\nLocal: ${local.toUpperCase()}\nNecessidade: ${ajuda}\n\nElos foram notificados na sua região. Aguarde no local.`);
+                btn.textContent = "Localizar Voluntário"; btn.style.opacity = "1";
+            }, 1000);
+        }
+
+        let isOnline = false;
+        function toggleStatus() {
+            const localElo = document.getElementById('local-elo');
+            if(!localElo) return; 
+            
+            if (!isOnline && !localElo.value) {
+                alert("Defina sua localização base antes de ficar online.");
+                return;
+            }
+
+            isOnline = !isOnline;
+            const btn = document.getElementById('btn-status');
+            const texto = document.getElementById('texto-status');
+            const bodyHCT = document.body.classList.contains('alto-contraste');
+
+            if (isOnline) {
+                btn.textContent = "Ficar Offline (Pausar Alertas)";
+                btn.classList.add('online');
+                texto.textContent = "Status Atual: Online (Aguardando chamados)";
+                texto.style.color = bodyHCT ? "#FFFF00" : "#1e824c"; 
+            } else {
+                btn.textContent = "Ficar Online (Ativar Alertas)";
+                btn.classList.remove('online');
+                texto.textContent = "Status Atual: Invisível (Offline)";
+                texto.style.color = bodyHCT ? "#FFFFFF" : "inherit";
+            }
+        }
+    </script>
+</body>
+</html>
